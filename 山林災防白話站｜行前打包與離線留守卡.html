@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>山林災防白話站｜行前打包與離線留守卡</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#1B4332',
+              dark: '#102A1F',
+              light: '#E8F1EC'
+            },
+            paper: '#F7F8F5',
+            amberwarn: '#D97706',
+            dangerred: '#DC2626',
+            safegreen: '#16A34A'
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F7F8F5;
+      color: #1E293B;
+      font-family: 'Noto Sans TC', sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* 山中省電離線模式：OLED 深黑底高對比 */
+    body.power-save-mode {
+      background-color: #000000 !important;
+      color: #FFFFFF !important;
+    }
+    body.power-save-mode .online-only {
+      display: none !important;
+    }
+    body.power-save-mode header {
+      background-color: #000000 !important;
+      border-bottom: 2px solid #334155 !important;
+    }
+    body.power-save-mode .power-save-banner {
+      display: flex !important;
+    }
+    body.power-save-mode #gps-section,
+    body.power-save-mode #offline-section {
+      background-color: #0A0A0A !important;
+      border-color: #334155 !important;
+      color: #FFFFFF !important;
+    }
+    body.power-save-mode #gps-section h2,
+    body.power-save-mode #offline-section h2 {
+      color: #FFFFFF !important;
+    }
+    body.power-save-mode .gps-subcard {
+      background-color: #111827 !important;
+      border-color: #475569 !important;
+      color: #F8FAFC !important;
+    }
+    body.power-save-mode #offline-card-preview {
+      border-color: #F59E0B !important;
+      background-color: #000000 !important;
+      font-size: 1.05rem;
+    }
+    body.power-save-mode .offline-form-panel {
+      display: none !important;
+    }
+    body.power-save-mode .offline-preview-col {
+      grid-column: span 12 / span 12 !important;
+    }
+    body.power-save-mode footer {
+      display: none !important;
+    }
+
+    /* 列印與存成 PDF */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #offline-card-preview, #offline-card-preview * {
+        visibility: visible;
+      }
+      #offline-card-preview {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: 2px solid #000 !important;
+        color: #000 !important;
+        background: #fff !important;
+      }
+      #offline-card-preview p,
+      #offline-card-preview span,
+      #offline-card-preview li,
+      #offline-card-preview h3,
+      #offline-card-preview strong {
+        color: #000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-forest selection:text-white">
+
+  <!-- Toast 訊息提示 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 bg-forest-dark text-white px-5 py-3 rounded-2xl shadow-xl border border-emerald-700/60 max-w-[92vw]">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i>
+    <span id="toast-msg" class="text-sm font-medium">已完成</span>
+  </div>
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-forest text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-mountain-sun text-xl text-amber-300"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-black tracking-tight leading-snug">山林災防白話站｜行前打包與離線留守卡</h1>
+          <p class="text-xs text-emerald-100/90 mt-0.5">上山前花 1 分鐘，把天氣、新聞、公告跟留守單一次打包好</p>
+        </div>
+      </div>
+
+      <button type="button" onclick="togglePowerSave()" id="header-power-btn"
+        class="self-start sm:self-auto inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl transition cursor-pointer active:scale-95">
+        <i id="header-power-icon" class="fa-solid fa-battery-half text-amber-300"></i>
+        <span id="header-power-text">山中省電離線模式</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 省電離線模式提示條 -->
+  <div class="power-save-banner hidden bg-amber-950 border-b border-amber-500/60 text-amber-100 px-4 py-3 text-center items-center justify-center gap-2 text-xs sm:text-sm font-bold">
+    <i class="fa-solid fa-wifi-slash text-amber-400"></i>
+    <span>已開啟山中省電離線模式：已隱藏外部新聞、公告連結與重新整理區，放大留守單與裝置 GPS 定位。</span>
+  </div>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- 步驟 1：選路線 -->
+    <section class="online-only bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/80 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-full bg-forest text-white text-xs font-black flex items-center justify-center shrink-0">1</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900">選擇步道</h2>
+            <p class="text-xs text-slate-500">內建 8 條台灣代表性步道・支援地區篩選與關鍵字搜尋</p>
+          </div>
+        </div>
+        <span id="trail-count-badge" class="self-start sm:self-auto text-xs font-bold bg-forest-light text-forest px-3 py-1 rounded-full">顯示 8 條</span>
+      </div>
+
+      <!-- 搜尋列與地區篩選 -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="trail-search" type="text" placeholder="搜尋步道名稱、地區、難度或登山口..." oninput="renderTrailList()"
+            class="w-full bg-paper border border-stone-200 rounded-xl pl-9 pr-3.5 py-2.5 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-forest/30 focus:border-forest transition" />
+        </div>
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="地區篩選">
+          <button type="button" onclick="setRegion('全部')" data-region="全部" class="region-btn px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-forest text-white">全部</button>
+          <button type="button" onclick="setRegion('北部')" data-region="北部" class="region-btn px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-paper text-slate-600 hover:bg-stone-200/70">北部</button>
+          <button type="button" onclick="setRegion('中部')" data-region="中部" class="region-btn px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-paper text-slate-600 hover:bg-stone-200/70">中部</button>
+          <button type="button" onclick="setRegion('東部')" data-region="東部" class="region-btn px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-paper text-slate-600 hover:bg-stone-200/70">東部</button>
+          <button type="button" onclick="setRegion('南部')" data-region="南部" class="region-btn px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-paper text-slate-600 hover:bg-stone-200/70">南部</button>
+        </div>
+      </div>
+
+      <!-- 步道卡片 -->
+      <div id="trail-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <p class="text-[11px] sm:text-xs text-slate-500 flex items-center gap-1.5 pt-1">
+        <i class="fa-solid fa-circle-info text-amberwarn shrink-0"></i>
+        <span>步道座標皆為「氣象參考點位（WGS84，非精確救難座標）」，僅供查詢山區天氣預報。</span>
+      </p>
+    </section>
+
+    <!-- 步驟 2：即時氣象預報（Open-Meteo） -->
+    <section class="online-only bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/80 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-full bg-forest text-white text-xs font-black flex items-center justify-center shrink-0">2</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900">即時氣象預報（Open-Meteo）</h2>
+            <p id="active-trail-subtitle" class="text-xs text-slate-500">七星山主峰・北部｜1120m｜中等</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="weather-updated" class="text-[11px] font-mono text-slate-500 bg-paper border border-stone-200 px-3 py-1.5 rounded-xl">尚未更新</span>
+          <button type="button" onclick="fetchWeather()"
+            class="inline-flex items-center gap-1.5 bg-forest-light hover:bg-forest text-forest hover:text-white text-xs font-bold px-3.5 py-1.5 rounded-xl transition cursor-pointer active:scale-95">
+            <i id="refresh-weather-icon" class="fa-solid fa-rotate"></i>
+            <span>重新取得氣象</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 當前步道摘要 -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
+        <div class="bg-paper rounded-2xl p-3.5 border border-stone-200/70">
+          <p class="text-[11px] font-bold text-slate-500 mb-0.5"><i class="fa-solid fa-person-hiking text-forest mr-1"></i>常見登山口</p>
+          <p id="active-trailheads" class="font-bold text-slate-800">小油坑／冷水坑／苗圃</p>
+        </div>
+        <div class="bg-paper rounded-2xl p-3.5 border border-stone-200/70">
+          <p class="text-[11px] font-bold text-slate-500 mb-0.5"><i class="fa-solid fa-mountain text-emerald-700 mr-1"></i>海拔資訊</p>
+          <p id="active-elevation" class="font-bold text-slate-800">1120m</p>
+        </div>
+        <div class="bg-paper rounded-2xl p-3.5 border border-stone-200/70">
+          <p class="text-[11px] font-bold text-slate-500 mb-0.5"><i class="fa-solid fa-signal text-amberwarn mr-1"></i>難度等級</p>
+          <p id="active-difficulty" class="font-bold text-slate-800">中等</p>
+        </div>
+        <div class="bg-paper rounded-2xl p-3.5 border border-stone-200/70">
+          <p class="text-[11px] font-bold text-slate-500 mb-0.5"><i class="fa-solid fa-location-dot text-amberwarn mr-1"></i>氣象參考點位（非精確救難座標）</p>
+          <div class="flex items-center justify-between gap-2">
+            <span id="active-coord" class="font-mono font-bold text-slate-800">25.1706, 121.5535</span>
+            <a id="active-gmap" href="https://www.google.com/maps?q=25.1706,121.5535" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-forest hover:underline shrink-0">
+              地圖 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 氣象燈號看板 -->
+      <div id="decision-banner" class="rounded-2xl p-5 border-2 bg-stone-50 border-stone-200 transition-all duration-200">
+        <div class="flex flex-col sm:flex-row sm:items-start gap-4">
+          <div id="decision-icon-wrap" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0 bg-forest shadow-inner">
+            <i id="decision-icon" class="fa-solid fa-cloud-sun text-xl sm:text-2xl text-white"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span id="decision-badge" class="text-xs font-black tracking-wider px-2.5 py-0.5 rounded-full text-white bg-slate-500">準備中</span>
+              <span class="text-[11px] font-bold text-slate-500">超時保護：4.5 秒</span>
+            </div>
+            <h3 id="decision-title" class="text-lg sm:text-xl font-black text-slate-900">正在取得氣象資料...</h3>
+            <p id="decision-advice" class="text-xs sm:text-sm text-slate-700 mt-1 font-medium leading-relaxed">依目前降雨量、風速與未來降雨機率自動計算綠／黃／紅燈號與白話建議。</p>
+            <!-- 失敗時顯示的操作按鈕 -->
+            <div id="weather-fallback-actions" class="hidden flex-wrap gap-2 mt-3">
+              <button type="button" onclick="fetchWeather()"
+                class="inline-flex items-center gap-1.5 bg-forest hover:bg-forest-dark text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer transition">
+                <i class="fa-solid fa-rotate"></i> 重新取得氣象
+              </button>
+              <a href="https://www.cwa.gov.tw/" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 bg-white hover:bg-sky-50 text-sky-800 border border-sky-300 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                前往中央氣象署查詢 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 大關鍵氣象數值 -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-4">
+          <div class="bg-white/90 rounded-2xl p-3 border border-black/5">
+            <p class="text-[11px] font-bold text-slate-500 mb-0.5"><i class="fa-solid fa-temperature-half text-forest mr-1"></i>目前氣溫</p>
+            <p id="metric-temp" class="text-lg font-black text-slate-900">-- °C</p>
+          </div>
+          <div class="bg-white/90 rounded-2xl p-3 border border-black/5">
+            <p class="text-[11px] font-bold text-slate-500 mb-0.5"><i class="fa-solid fa-cloud-rain text-sky-600 mr-1"></i>即時降雨量</p>
+            <p id="metric-rain" class="text-lg font-black text-slate-900">-- mm</p>
+          </div>
+          <div class="bg-white/90 rounded-2xl p-3 border border-black/5">
+            <p class="text-[11px] font-bold text-slate-500 mb-0.5"><i class="fa-solid fa-droplet text-teal-600 mr-1"></i>相對濕度</p>
+            <p id="metric-humidity" class="text-lg font-black text-slate-900">-- %</p>
+          </div>
+          <div class="bg-white/90 rounded-2xl p-3 border border-black/5">
+            <p class="text-[11px] font-bold text-slate-500 mb-0.5"><i class="fa-solid fa-wind text-amberwarn mr-1"></i>風速</p>
+            <p id="metric-wind" class="text-lg font-black text-slate-900">-- km/h</p>
+          </div>
+          <div class="bg-white/90 rounded-2xl p-3 border border-black/5 col-span-2 sm:col-span-1">
+            <p class="text-[11px] font-bold text-slate-500 mb-0.5"><i class="fa-solid fa-umbrella text-indigo-600 mr-1"></i>未來最高降雨率</p>
+            <p id="metric-max-prob" class="text-lg font-black text-slate-900">-- %</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 步驟 3：即時新聞（零卡頓設計）+ 四大穩定官方公告入口 -->
+    <section class="online-only bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/80 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-full bg-forest text-white text-xs font-black flex items-center justify-center shrink-0">3</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900">即時新聞與官方公告入口</h2>
+            <p class="text-xs text-slate-500">新聞快捷查詢卡保證立即可點；背景嘗試 RSS 抓取（4 秒超時，失敗不卡頓）</p>
+          </div>
+        </div>
+        <span id="news-status-text" class="self-start sm:self-auto text-xs font-bold text-slate-600 bg-paper border border-stone-200 px-3 py-1.5 rounded-xl">已提供 Google 新聞即時入口</span>
+      </div>
+
+      <!-- 4 張零卡頓即時新聞快捷查詢卡片 -->
+      <div>
+        <p class="text-xs font-bold text-slate-600 mb-2.5"><i class="fa-solid fa-bolt text-amberwarn mr-1"></i>目前步道即時新聞快捷查詢（直接開啟 Google 新聞繁體中文最新結果）</p>
+        <div id="news-quick-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- 背景 RSS 即時新聞清單（最多 5 則） -->
+      <div id="rss-list-wrapper" class="hidden space-y-2.5 pt-2 border-t border-stone-200">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-forest"><i class="fa-solid fa-rss mr-1"></i><span id="rss-list-title">最新新聞標題（最多 5 則）</span></p>
+          <span id="rss-cache-time" class="text-[11px] font-mono text-slate-400"></span>
+        </div>
+        <div id="rss-news-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- 四大穩定官方公告入口 -->
+      <div class="pt-3 border-t border-stone-200 space-y-2.5">
+        <p class="text-xs font-bold text-slate-600"><i class="fa-solid fa-building-shield text-forest mr-1"></i>四大官方公告入口</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <a href="https://recreation.forest.gov.tw/" target="_blank" rel="noopener noreferrer"
+             class="group bg-paper hover:bg-forest-light rounded-2xl p-4 border border-stone-200 hover:border-forest/40 transition flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-black bg-forest text-white px-2.5 py-0.5 rounded-md">林業署</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-forest text-xs"></i>
+              </div>
+              <h3 class="text-sm font-black text-slate-900 group-hover:text-forest">台灣山林悠遊網</h3>
+              <p class="text-xs text-slate-600 mt-0.5">步道封閉與園區公告</p>
+            </div>
+            <span class="text-[11px] font-mono text-forest/80 truncate">recreation.forest.gov.tw</span>
+          </a>
+
+          <a href="https://alerts.ncdr.nat.gov.tw/" target="_blank" rel="noopener noreferrer"
+             class="group bg-paper hover:bg-amber-50 rounded-2xl p-4 border border-stone-200 hover:border-amberwarn/50 transition flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-black bg-amberwarn text-white px-2.5 py-0.5 rounded-md">NCDR</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-amberwarn text-xs"></i>
+              </div>
+              <h3 class="text-sm font-black text-slate-900 group-hover:text-amberwarn">國家災害防救科技中心示警平台</h3>
+              <p class="text-xs text-slate-600 mt-0.5">豪雨、土石流與災防示警</p>
+            </div>
+            <span class="text-[11px] font-mono text-amberwarn/90 truncate">alerts.ncdr.nat.gov.tw</span>
+          </a>
+
+          <a href="https://www.cwa.gov.tw/" target="_blank" rel="noopener noreferrer"
+             class="group bg-paper hover:bg-sky-50 rounded-2xl p-4 border border-stone-200 hover:border-sky-400/60 transition flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-black bg-sky-700 text-white px-2.5 py-0.5 rounded-md">氣象署</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-sky-700 text-xs"></i>
+              </div>
+              <h3 class="text-sm font-black text-slate-900 group-hover:text-sky-800">中央氣象署</h3>
+              <p class="text-xs text-slate-600 mt-0.5">氣象預報與地震報告</p>
+            </div>
+            <span class="text-[11px] font-mono text-sky-700/80 truncate">www.cwa.gov.tw</span>
+          </a>
+
+          <a href="https://hike.taiwan.gov.tw/" target="_blank" rel="noopener noreferrer"
+             class="group bg-paper hover:bg-emerald-50 rounded-2xl p-4 border border-stone-200 hover:border-emerald-400/60 transition flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-black bg-emerald-700 text-white px-2.5 py-0.5 rounded-md">國家公園</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-emerald-700 text-xs"></i>
+              </div>
+              <h3 class="text-sm font-black text-slate-900 group-hover:text-emerald-800">臺灣國家公園入園入山申請</h3>
+              <p class="text-xs text-slate-600 mt-0.5">入園申請與園區開放資訊</p>
+            </div>
+            <span class="text-[11px] font-mono text-emerald-700/80 truncate">hike.taiwan.gov.tw</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 獨立卡片：裝置實測 GPS 定位 -->
+    <section id="gps-section" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/80 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amberwarn flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-crosshairs text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900">裝置實測 GPS 定位</h2>
+            <p class="text-xs text-slate-500">直接讀取裝置 GPS 晶片（超時 8 秒），實測座標自動帶入下方留守報備單</p>
+          </div>
+        </div>
+        <button type="button" onclick="readDeviceGPS()" id="btn-read-gps"
+          class="inline-flex items-center justify-center gap-2 bg-amberwarn hover:bg-amber-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer active:scale-95">
+          <i id="gps-btn-icon" class="fa-solid fa-location-crosshairs"></i>
+          <span id="gps-btn-text">讀取目前 GPS 座標</span>
+        </button>
+      </div>
+
+      <div class="gps-subcard bg-paper rounded-2xl p-4 border border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="gps-status-badge" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">尚未讀取</span>
+            <span id="gps-accuracy-text" class="text-xs font-bold text-slate-500">誤差：--</span>
+            <span id="gps-time-text" class="text-[11px] font-mono text-slate-400">時間：--</span>
+          </div>
+          <p id="gps-coord-display" class="text-base sm:text-lg font-mono font-black text-slate-800 tracking-wide">尚未取得裝置實測座標</p>
+          <p id="gps-advice-text" class="text-xs text-slate-600">誤差 ≤20m 為良好、21–50m 尚可（建議搭配地標）、超過 50m 誤差偏大（請勿單獨當作精準救難座標）。</p>
+        </div>
+        <button type="button" onclick="copyPureGPS()" id="btn-copy-gps" disabled
+          class="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-stone-100 disabled:opacity-40 disabled:cursor-not-allowed text-slate-800 border border-stone-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition shrink-0 cursor-pointer">
+          <i class="fa-regular fa-copy"></i> 複製純座標
+        </button>
+      </div>
+    </section>
+
+    <!-- 步驟 4：離線留守報備單 -->
+    <section id="offline-section" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/80 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-full bg-forest text-white text-xs font-black flex items-center justify-center shrink-0 online-only">4</span>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-lg sm:text-xl font-black text-slate-900">離線留守報備單</h2>
+              <span id="saved-badge" class="hidden inline-flex items-center gap-1.5 text-[11px] font-black text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full">
+                <i class="fa-solid fa-circle-check"></i> <span id="saved-badge-text">已儲存於本機</span>
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5 online-only">一鍵複製貼給家人或朋友（LINE），清楚交代登山口、出發天氣與逾時聯絡步驟。</p>
+          </div>
+        </div>
+        <button type="button" onclick="togglePowerSave()" id="section-power-btn"
+          class="self-start sm:self-auto inline-flex items-center gap-2 bg-slate-900 hover:bg-black text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer">
+          <i id="section-power-icon" class="fa-solid fa-battery-half text-amber-400"></i>
+          <span id="section-power-text">山中省電離線模式</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 表單區 -->
+        <div class="offline-form-panel lg:col-span-5 bg-paper rounded-2xl p-5 border border-stone-200/80 space-y-3.5">
+          <div>
+            <label for="input-name" class="block text-xs font-bold text-slate-700 mb-1">登山者姓名</label>
+            <input id="input-name" type="text" placeholder="例如：林小山" oninput="updateOfflineCard()"
+              class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-forest/40 focus:border-forest" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="input-people" class="block text-xs font-bold text-slate-700 mb-1">同行人數</label>
+              <input id="input-people" type="number" min="1" max="50" value="2" oninput="updateOfflineCard()"
+                class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-forest/40 focus:border-forest" />
+            </div>
+            <div>
+              <label for="input-return" class="block text-xs font-bold text-slate-700 mb-1">預計下山時間</label>
+              <input id="input-return" type="time" value="15:30" oninput="updateOfflineCard()"
+                class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-forest/40 focus:border-forest" />
+            </div>
+          </div>
+
+          <div>
+            <label for="input-trailhead" class="block text-xs font-bold text-slate-700 mb-1">預計登山口</label>
+            <input id="input-trailhead" type="text" placeholder="自動帶入常見登山口，可自行修改" oninput="updateOfflineCard()"
+              class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-forest/40 focus:border-forest" />
+          </div>
+
+          <div>
+            <label for="input-contact" class="block text-xs font-bold text-slate-700 mb-1">留守聯絡人</label>
+            <input id="input-contact" type="text" placeholder="例如：王家人 0912-345-678" oninput="updateOfflineCard()"
+              class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-forest/40 focus:border-forest" />
+          </div>
+
+          <div>
+            <label for="input-notes" class="block text-xs font-bold text-slate-700 mb-1">備註／最後確認地標</label>
+            <textarea id="input-notes" rows="2" placeholder="例如：起霧或體能下滑即折返；已攜帶雨衣與頭燈" oninput="updateOfflineCard()"
+              class="w-full bg-white border border-stone-300 rounded-xl px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-forest/40 focus:border-forest"></textarea>
+          </div>
+
+          <div class="pt-1 space-y-2.5">
+            <button type="button" onclick="saveOfflineSnapshot()"
+              class="w-full inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold px-4 py-3 rounded-xl shadow-sm transition cursor-pointer active:scale-[0.98]">
+              <i class="fa-solid fa-floppy-disk"></i> 本機離線儲存
+            </button>
+            <button type="button" onclick="copyReport()"
+              class="w-full inline-flex items-center justify-center gap-2 bg-forest hover:bg-forest-dark text-white text-sm font-bold px-4 py-3 rounded-xl shadow-sm transition cursor-pointer active:scale-[0.98]">
+              <i class="fa-regular fa-copy"></i> 一鍵複製報備單（LINE）
+            </button>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="downloadBackup()"
+                class="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-stone-100 text-slate-800 border border-stone-300 text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl transition cursor-pointer">
+                <i class="fa-solid fa-download"></i> 下載 .txt 備份
+              </button>
+              <button type="button" onclick="window.print()"
+                class="inline-flex items-center justify-center gap-1.5 bg-white hover:bg-stone-100 text-slate-800 border border-stone-300 text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl transition cursor-pointer">
+                <i class="fa-solid fa-print"></i> 列印／存 PDF
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 預覽卡片 -->
+        <div class="offline-preview-col lg:col-span-7">
+          <div id="offline-card-preview" class="bg-slate-950 text-white rounded-3xl p-6 sm:p-7 shadow-xl border-2 border-slate-800">
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-800">
+              <div>
+                <p class="text-[11px] font-bold text-amber-400 tracking-widest uppercase">OFFLINE SNAPSHOT · 離線留守報備單</p>
+                <h3 id="card-trail-name" class="text-2xl sm:text-3xl font-black mt-1">七星山主峰</h3>
+                <p id="card-trail-coord" class="text-xs text-slate-300 mt-1 font-mono">氣象參考點位（非精確救難座標）：25.1706, 121.5535</p>
+              </div>
+              <div id="card-status-pill" class="px-3.5 py-1.5 rounded-xl text-xs font-black bg-slate-700 text-white">
+                尚未更新氣象
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 py-4 border-b border-slate-800 text-sm">
+              <div>
+                <p class="text-[11px] text-slate-400">登山者姓名</p>
+                <p id="card-name" class="font-bold text-white mt-0.5">未填寫</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-slate-400">同行人數</p>
+                <p id="card-people" class="font-bold text-white mt-0.5">2 人</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-slate-400">預計下山</p>
+                <p id="card-return" class="font-bold text-amber-300 mt-0.5 font-mono">15:30</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-slate-400">留守聯絡人</p>
+                <p id="card-contact" class="font-bold text-white mt-0.5 truncate">未填寫</p>
+              </div>
+            </div>
+
+            <div class="py-4 space-y-3 text-xs sm:text-sm">
+              <div class="flex items-start gap-2.5">
+                <i class="fa-solid fa-person-hiking text-emerald-400 mt-0.5 w-4 shrink-0"></i>
+                <p class="text-slate-200"><span class="font-bold text-white">預計登山口：</span><span id="card-trailhead">小油坑／冷水坑／苗圃</span></p>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <i class="fa-solid fa-crosshairs text-amber-400 mt-0.5 w-4 shrink-0"></i>
+                <p class="text-slate-200"><span class="font-bold text-white">裝置實測 GPS：</span><span id="card-device-gps" class="font-mono text-amber-200">尚未讀取</span></p>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <i class="fa-solid fa-cloud text-sky-400 mt-0.5 w-4 shrink-0"></i>
+                <p class="text-slate-200"><span class="font-bold text-white">出發氣象快照：</span><span id="card-weather">尚未取得氣象資料</span></p>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <i class="fa-solid fa-note-sticky text-teal-400 mt-0.5 w-4 shrink-0"></i>
+                <p class="text-slate-200"><span class="font-bold text-white">備註：</span><span id="card-notes">尚未填寫</span></p>
+              </div>
+            </div>
+
+            <!-- 正確的求救順序提醒 -->
+            <div class="mt-2 bg-slate-900 rounded-2xl p-4 space-y-2 border border-slate-700">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="bg-dangerred text-white text-xs font-black px-2.5 py-1 rounded-lg">正確求救順序</span>
+                <span id="card-snapshot-time" class="text-[11px] text-amber-300 font-mono">快照時間：--</span>
+              </div>
+              <ul class="text-xs text-slate-200 space-y-1.5 leading-relaxed">
+                <li><strong class="text-emerald-400">1. 收訊正常直撥 119：</strong>專人接聽最快，值勤台可協助定位。</li>
+                <li><strong class="text-amber-300">2. 自家無訊號且附近有他家基地台才撥 112：</strong>跨電信漫遊轉接（按 9 轉 119／按 0 轉 110）。</li>
+                <li><strong class="text-red-400">3. 完全無訊號 112 也打不通：</strong>112 並非衛星電話，應移動至高處或可通訊點並優先傳送 <strong class="text-white">SMS 簡訊</strong>。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-forest-dark text-emerald-50 mt-4">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-emerald-200/80">
+      <p>© 2026 山林災防白話站｜行前打包與離線留守卡</p>
+      <p>收訊正常直撥 <strong class="text-white">119</strong>｜自家無訊號且有他家基地台改撥 <strong class="text-white">112</strong></p>
+    </div>
+  </footer>
+
+  <script>
+    // 8 條台灣代表性步道資料
+    const TRAILS = [
+      {
+        id: 'qixing',
+        name: '七星山主峰',
+        region: '北部',
+        elevation: '1120m',
+        difficulty: '中等',
+        lat: 25.1706,
+        lon: 121.5535,
+        trailheads: '小油坑／冷水坑／苗圃'
+      },
+      {
+        id: 'elephant',
+        name: '象山親山步道',
+        region: '北部',
+        elevation: '183m',
+        difficulty: '入門',
+        lat: 25.0273,
+        lon: 121.5762,
+        trailheads: '靈雲宮／市立聯合醫院松德院區側'
+      },
+      {
+        id: 'matcha',
+        name: '抹茶山（聖母登山步道）',
+        region: '北部',
+        regionLabel: '北部/宜蘭',
+        elevation: '950m',
+        difficulty: '中等',
+        lat: 24.8558,
+        lon: 121.6626,
+        trailheads: '五峰旗風景區／通天橋'
+      },
+      {
+        id: 'hehuan',
+        name: '合歡山主峰',
+        region: '中部',
+        elevation: '3417m',
+        difficulty: '簡易百岳',
+        lat: 24.1425,
+        lon: 121.2716,
+        trailheads: '武嶺／昆陽停車場'
+      },
+      {
+        id: 'xueshan',
+        name: '雪山主峰',
+        region: '中部',
+        elevation: '3886m',
+        difficulty: '進階',
+        lat: 24.3833,
+        lon: 121.2314,
+        trailheads: '武陵農場雪山登山口'
+      },
+      {
+        id: 'yushan',
+        name: '玉山主峰',
+        region: '中部',
+        elevation: '3952m',
+        difficulty: '進階',
+        lat: 23.4700,
+        lon: 120.9573,
+        trailheads: '塔塔加鞍部玉山登山口'
+      },
+      {
+        id: 'eryanping',
+        name: '阿里山二延平步道',
+        region: '南部',
+        elevation: '1454m',
+        difficulty: '入門',
+        lat: 23.4184,
+        lon: 120.6540,
+        trailheads: '台18線52.8K'
+      },
+      {
+        id: 'jiaming',
+        name: '嘉明湖國家步道',
+        region: '東部',
+        elevation: '最高點約 3603m／登山口向陽約 2365m',
+        difficulty: '進階',
+        lat: 23.2933,
+        lon: 121.0339,
+        trailheads: '向陽國家森林遊樂區'
+      }
+    ];
+
+    const SNAPSHOT_KEY = 'mountain_station_snapshot_v3';
+    const NEWS_CACHE_KEY = 'mountain_station_news_cache_v3';
+
+    let currentTrailId = 'qixing';
+    let currentRegion = '全部';
+    let latestWeather = null;
+    let latestDeviceGPS = null;
+    let savedSnapshotTime = null;
+    let isPowerSave = false;
+
+    // 共用超時保護 fetch（預設 4 秒）
+    async function fetchWithTimeout(url, ms = 4000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function getTrail() {
+      return TRAILS.find(t => t.id === currentTrailId) || TRAILS[0];
+    }
+
+    function nowDateTimeStr() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function showToast(msg, isWarn = false) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').className = isWarn
+        ? 'fa-solid fa-circle-exclamation text-amber-400 shrink-0'
+        : 'fa-solid fa-circle-check text-emerald-400 shrink-0';
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    function copyTextSafe(text, successMsg, failMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        const ok = document.execCommand('copy');
+        showToast(ok ? successMsg : failMsg, !ok);
+      } catch (e) {
+        showToast(failMsg, true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function togglePowerSave() {
+      isPowerSave = !isPowerSave;
+      document.body.classList.toggle('power-save-mode', isPowerSave);
+      const text = isPowerSave ? '結束省電離線模式' : '山中省電離線模式';
+      document.getElementById('header-power-text').textContent = text;
+      document.getElementById('section-power-text').textContent = text;
+      const iconCls = isPowerSave ? 'fa-solid fa-sun text-amber-300' : 'fa-solid fa-battery-half text-amber-300';
+      document.getElementById('header-power-icon').className = iconCls;
+      document.getElementById('section-power-icon').className = iconCls;
+      if (isPowerSave) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 1. 步道篩選與渲染
+    function setRegion(region) {
+      currentRegion = region;
+      document.querySelectorAll('.region-btn').forEach(btn => {
+        btn.className = btn.dataset.region === region
+          ? 'region-btn px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-forest text-white'
+          : 'region-btn px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-paper text-slate-600 hover:bg-stone-200/70';
+      });
+      renderTrailList();
+    }
+
+    function renderTrailList() {
+      const q = document.getElementById('trail-search').value.trim().toLowerCase();
+      const filtered = TRAILS.filter(t => {
+        const matchRegion = currentRegion === '全部' || t.region === currentRegion;
+        const matchQuery = !q ||
+          t.name.toLowerCase().includes(q) ||
+          (t.regionLabel || t.region).toLowerCase().includes(q) ||
+          t.difficulty.toLowerCase().includes(q) ||
+          t.trailheads.toLowerCase().includes(q);
+        return matchRegion && matchQuery;
+      });
+
+      document.getElementById('trail-count-badge').textContent = `顯示 ${filtered.length} 條`;
+      const container = document.getElementById('trail-list');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-500 bg-paper rounded-2xl border border-stone-200/60">找不到符合「${q}」的步道</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => {
+        const active = t.id === currentTrailId;
+        const rLabel = t.regionLabel || t.region;
+        return `
+          <button type="button" onclick="selectTrail('${t.id}')"
+            class="text-left rounded-2xl p-3.5 border transition cursor-pointer flex flex-col justify-between gap-2 ${
+              active
+                ? 'bg-forest text-white border-forest shadow-sm'
+                : 'bg-paper hover:bg-forest-light text-slate-800 border-stone-200/80'
+            }">
+            <div class="flex items-start justify-between gap-2">
+              <span class="font-black text-sm leading-snug">${t.name}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 ${
+                active ? 'bg-white/20 text-emerald-100' : 'bg-white text-forest border border-stone-200'
+              }">${rLabel}</span>
+            </div>
+            <div class="space-y-0.5 text-[11px] ${active ? 'text-emerald-100/90' : 'text-slate-500'}">
+              <p class="truncate">${t.elevation}｜難度：${t.difficulty}</p>
+              <p class="font-mono text-[10px] opacity-85">氣象參考點位：${t.lat.toFixed(4)}, ${t.lon.toFixed(4)}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateActiveTrailUI(autoFillTrailhead = false) {
+      const t = getTrail();
+      const rLabel = t.regionLabel || t.region;
+      document.getElementById('active-trail-subtitle').textContent = `${t.name}・${rLabel}｜${t.elevation}｜${t.difficulty}`;
+      document.getElementById('active-trailheads').textContent = t.trailheads;
+      document.getElementById('active-elevation').textContent = t.elevation;
+      document.getElementById('active-difficulty').textContent = t.difficulty;
+      document.getElementById('active-coord').textContent = `${t.lat.toFixed(4)}, ${t.lon.toFixed(4)}`;
+      document.getElementById('active-gmap').href = `https://www.google.com/maps?q=${t.lat},${t.lon}`;
+      if (autoFillTrailhead) {
+        document.getElementById('input-trailhead').value = t.trailheads;
+      }
+      renderNewsQuickCards(t);
+    }
+
+    // 2. Open-Meteo 氣象（4.5 秒嚴格超時保護）
+    function evaluateWeather(precip, wind, maxProb) {
+      if (precip >= 5 || wind >= 35 || maxProb >= 80) {
+        return {
+          level: 'red',
+          badge: '紅燈',
+          label: '建議改期或轉往低海拔備案',
+          bannerClass: 'bg-red-50 border-dangerred/50',
+          iconBg: 'bg-dangerred',
+          iconClass: 'fa-solid fa-ban',
+          pillClass: 'bg-dangerred text-white',
+          advice: '雨量、風速或降雨機率偏高，山區濕滑與失溫風險大，建議改期或改走低海拔安全步道。'
+        };
+      }
+      if (precip >= 1 || wind >= 20 || maxProb >= 50) {
+        return {
+          level: 'amber',
+          badge: '黃燈',
+          label: '留意天候變化，備妥雨具保暖',
+          bannerClass: 'bg-amber-50 border-amberwarn/50',
+          iconBg: 'bg-amberwarn',
+          iconClass: 'fa-solid fa-triangle-exclamation',
+          pillClass: 'bg-amberwarn text-white',
+          advice: '山區降雨或風勢有轉強跡象，請攜帶兩截式雨衣、保暖衣物與頭燈，並提早設定折返點。'
+        };
+      }
+      return {
+        level: 'green',
+        badge: '綠燈',
+        label: '天候相對平穩，適合出發',
+        bannerClass: 'bg-emerald-50 border-safegreen/40',
+        iconBg: 'bg-safegreen',
+        iconClass: 'fa-solid fa-circle-check',
+        pillClass: 'bg-safegreen text-white',
+        advice: '目前氣象數值平穩，仍請留意午後對流變化、攜帶飲水，出發前將留守報備單傳給親友。'
+      };
+    }
+
+    async function fetchWeather() {
+      const t = getTrail();
+      const icon = document.getElementById('refresh-weather-icon');
+      const fallbackActions = document.getElementById('weather-fallback-actions');
+
+      icon.classList.add('fa-spin');
+      fallbackActions.classList.add('hidden');
+      fallbackActions.classList.remove('flex');
+      document.getElementById('decision-badge').textContent = '查詢中';
+      document.getElementById('decision-title').textContent = '正在取得氣象預報...';
+
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${t.lat}&longitude=${t.lon}&current=temperature_2m,precipitation,wind_speed_10m,relative_humidity_2m&hourly=precipitation_probability&timezone=Asia%2FTaipei&forecast_days=1`;
+
+      try {
+        const res = await fetchWithTimeout(url, 4500);
+        const json = await res.json();
+        const cur = json.current || {};
+        const times = (json.hourly && json.hourly.time) || [];
+        const probs = (json.hourly && json.hourly.precipitation_probability) || [];
+
+        const curHour = new Date().getHours();
+        const upcoming = [];
+        for (let i = 0; i < times.length; i++) {
+          if (Number(times[i].slice(11, 13)) >= curHour) {
+            upcoming.push(Number(probs[i] ?? 0));
+          }
+        }
+        const maxProb = upcoming.length > 0
+          ? Math.max(...upcoming)
+          : (probs.length > 0 ? Math.max(...probs.map(Number)) : 0);
+
+        const data = {
+          temp: Number((cur.temperature_2m ?? 0).toFixed(1)),
+          precip: Number((cur.precipitation ?? 0).toFixed(1)),
+          humidity: Math.round(cur.relative_humidity_2m ?? 0),
+          wind: Number((cur.wind_speed_10m ?? 0).toFixed(1)),
+          maxProb: Math.round(maxProb),
+          updatedAt: nowDateTimeStr()
+        };
+
+        const dec = evaluateWeather(data.precip, data.wind, data.maxProb);
+        latestWeather = { ...data, ...dec };
+
+        document.getElementById('decision-banner').className = `rounded-2xl p-5 border-2 transition-all duration-200 ${dec.bannerClass}`;
+        document.getElementById('decision-icon-wrap').className = `w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-inner ${dec.iconBg}`;
+        document.getElementById('decision-icon').className = `${dec.iconClass} text-xl sm:text-2xl text-white`;
+        document.getElementById('decision-badge').className = `text-xs font-black tracking-wider px-2.5 py-0.5 rounded-full ${dec.pillClass}`;
+        document.getElementById('decision-badge').textContent = dec.badge;
+        document.getElementById('decision-title').textContent = dec.label;
+        document.getElementById('decision-advice').textContent = dec.advice;
+
+        document.getElementById('metric-temp').textContent = `${data.temp} °C`;
+        document.getElementById('metric-rain').textContent = `${data.precip} mm`;
+        document.getElementById('metric-humidity').textContent = `${data.humidity} %`;
+        document.getElementById('metric-wind').textContent = `${data.wind} km/h`;
+        document.getElementById('metric-max-prob').textContent = `${data.maxProb} %`;
+        document.getElementById('weather-updated').textContent = `更新：${data.updatedAt}`;
+        updateOfflineCard();
+      } catch (err) {
+        // 失敗立即結束轉圈，不卡死畫面
+        document.getElementById('decision-banner').className = 'rounded-2xl p-5 border-2 bg-stone-50 border-stone-300 transition-all duration-200';
+        document.getElementById('decision-icon-wrap').className = 'w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0 bg-slate-500';
+        document.getElementById('decision-icon').className = 'fa-solid fa-cloud-slash text-xl sm:text-2xl text-white';
+        document.getElementById('decision-badge').className = 'text-xs font-black tracking-wider px-2.5 py-0.5 rounded-full text-white bg-slate-500';
+        document.getElementById('decision-badge').textContent = '離線／受限';
+        document.getElementById('decision-title').textContent = '目前無法連線氣象服務（可能為離線或環境限制）';
+        document.getElementById('decision-advice').textContent = '其他區塊仍可正常使用。您可以點擊下方按鈕重試，或直接前往中央氣象署查詢。';
+        document.getElementById('weather-updated').textContent = '無法連線';
+        fallbackActions.classList.remove('hidden');
+        fallbackActions.classList.add('flex');
+      } finally {
+        icon.classList.remove('fa-spin');
+      }
+    }
+
+    // 3. 即時新聞（零卡頓快捷卡 + 背景 RSS 4 秒超時）
+    function renderNewsQuickCards(trail) {
+      const baseName = trail.name.split('（')[0];
+      const topics = [
+        { label: `${baseName} 封閉`, icon: 'fa-ban', desc: '步道施工、封園與管制', color: 'text-dangerred', bg: 'hover:bg-red-50' },
+        { label: `${baseName} 落石 坍方`, display: `${baseName} 落石／坍方`, icon: 'fa-triangle-exclamation', desc: '邊坡崩塌與最新災情', color: 'text-amberwarn', bg: 'hover:bg-amber-50' },
+        { label: `${baseName} 氣象 豪雨`, display: `${baseName} 氣象／豪雨`, icon: 'fa-cloud-showers-heavy', desc: '山區降雨與天候特報', color: 'text-sky-700', bg: 'hover:bg-sky-50' },
+        { label: `${baseName} 登山條件`, icon: 'fa-person-hiking', desc: '近期路況與山友動態', color: 'text-forest', bg: 'hover:bg-forest-light' }
+      ];
+
+      document.getElementById('news-quick-cards').innerHTML = topics.map(item => {
+        const url = `https://news.google.com/search?q=${encodeURIComponent(item.label)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
+        return `
+          <a href="${url}" target="_blank" rel="noopener noreferrer"
+             class="group bg-paper ${item.bg} rounded-2xl p-4 border border-stone-200 hover:border-forest/40 transition flex flex-col justify-between gap-2">
+            <div>
+              <i class="fa-solid ${item.icon} ${item.color} text-base mb-1.5"></i>
+              <h3 class="text-sm font-black text-slate-900 group-hover:text-forest leading-snug">${item.display || item.label}</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">${item.desc}</p>
+            </div>
+            <span class="text-[11px] font-bold text-forest flex items-center gap-1">
+              開啟 Google 新聞 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </span>
+          </a>
+        `;
+      }).join('');
+    }
+
+    function renderRssList(items, cachedAtText) {
+      const wrapper = document.getElementById('rss-list-wrapper');
+      const listEl = document.getElementById('rss-news-list');
+      const timeEl = document.getElementById('rss-cache-time');
+      if (!items || items.length === 0) {
+        wrapper.classList.add('hidden');
+        return;
+      }
+      wrapper.classList.remove('hidden');
+      timeEl.textContent = cachedAtText || '';
+      listEl.innerHTML = items.slice(0, 5).map(item => {
+        const pub = item.pubDate ? item.pubDate.slice(0, 16) : '';
+        return `
+          <a href="${item.link}" target="_blank" rel="noopener noreferrer"
+             class="group bg-paper hover:bg-forest-light rounded-xl px-4 py-3 border border-stone-200/80 hover:border-forest/40 transition flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-forest leading-snug line-clamp-2">${item.title}</p>
+              <p class="text-[11px] text-slate-500 mt-1 font-mono">${item.media || 'Google 新聞'}${pub ? ' · ' + pub : ''}</p>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-forest text-[11px] shrink-0 mt-1"></i>
+          </a>
+        `;
+      }).join('');
+    }
+
+    async function fetchNewsBackground() {
+      const t = getTrail();
+      const statusEl = document.getElementById('news-status-text');
+      const baseName = t.name.split('（')[0];
+      const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(baseName + ' 封閉 OR 落石 OR 登山')}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
+      const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+
+      statusEl.textContent = '背景更新新聞標題中...';
+
+      try {
+        const res = await fetchWithTimeout(apiUrl, 4000);
+        const json = await res.json();
+        if (json.status === 'ok' && Array.isArray(json.items) && json.items.length > 0) {
+          const items = json.items.slice(0, 5).map(item => {
+            const parts = (item.title || '').split(' - ');
+            const media = parts.length > 1 ? parts.pop() : 'Google 新聞';
+            return {
+              title: parts.join(' - ') || item.title,
+              link: item.link,
+              pubDate: item.pubDate || '',
+              media
+            };
+          });
+          const stamp = nowDateTimeStr();
+          try {
+            const cache = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || '{}');
+            cache[t.id] = { items, stamp };
+            localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(cache));
+          } catch (e) {}
+          statusEl.textContent = `已同步 ${items.length} 則最新新聞`;
+          renderRssList(items, `更新：${stamp}`);
+          return;
+        }
+        throw new Error('empty');
+      } catch (e) {
+        // 靜默結束，不跳紅色錯誤，改讀快取
+        let cached = null;
+        try {
+          const cache = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || '{}');
+          cached = cache[t.id] || null;
+        } catch (err) {}
+        if (cached && cached.items && cached.items.length > 0) {
+          renderRssList(cached.items, `快取：${cached.stamp}`);
+        } else {
+          document.getElementById('rss-list-wrapper').classList.add('hidden');
+        }
+        statusEl.textContent = '已提供下方 Google 新聞即時入口與快取';
+      }
+    }
+
+    // 4. 裝置實測 GPS 定位（timeout: 8000）
+    function renderGPSResult() {
+      if (!latestDeviceGPS) return;
+      const { lat, lon, accuracy, time } = latestDeviceGPS;
+      const acc = Math.round(accuracy);
+      const badge = document.getElementById('gps-status-badge');
+      const advice = document.getElementById('gps-advice-text');
+
+      document.getElementById('gps-coord-display').textContent = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+      document.getElementById('gps-accuracy-text').textContent = `誤差：±${acc}m`;
+      document.getElementById('gps-time-text').textContent = `時間：${time}`;
+      document.getElementById('btn-copy-gps').disabled = false;
+
+      if (acc <= 20) {
+        badge.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-safegreen text-white';
+        badge.textContent = '良好 (≤20m)';
+        advice.textContent = 'GPS 精度良好，已自動帶入留守報備單。';
+      } else if (acc <= 50) {
+        badge.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amberwarn text-white';
+        badge.textContent = '尚可 (21–50m)';
+        advice.textContent = '誤差尚可，建議搭配現場地標或里程樁確認。';
+      } else {
+        badge.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-dangerred text-white';
+        badge.textContent = '誤差偏大 (>50m)';
+        advice.textContent = '誤差偏大（可能受遮蔽或漂移影響），請勿單獨當作精準救難座標。';
+      }
+      updateOfflineCard();
+    }
+
+    function readDeviceGPS() {
+      const btnIcon = document.getElementById('gps-btn-icon');
+      const btnText = document.getElementById('gps-btn-text');
+      const badge = document.getElementById('gps-status-badge');
+      const advice = document.getElementById('gps-advice-text');
+
+      if (!navigator.geolocation) {
+        badge.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-dangerred text-white';
+        badge.textContent = '不支援定位';
+        advice.textContent = '您的瀏覽器不支援 GPS 定位功能。';
+        return;
+      }
+
+      btnIcon.className = 'fa-solid fa-spinner fa-spin';
+      btnText.textContent = '定位讀取中...';
+      badge.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-slate-600 text-white';
+      badge.textContent = '定位中';
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          latestDeviceGPS = {
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            accuracy: pos.coords.accuracy,
+            time: nowDateTimeStr()
+          };
+          btnIcon.className = 'fa-solid fa-location-crosshairs';
+          btnText.textContent = '重新讀取 GPS 座標';
+          renderGPSResult();
+          showToast(`已取得實測 GPS（誤差 ±${Math.round(pos.coords.accuracy)}m）`);
+        },
+        (err) => {
+          btnIcon.className = 'fa-solid fa-location-crosshairs';
+          btnText.textContent = '讀取目前 GPS 座標';
+          badge.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-dangerred text-white';
+          if (err.code === err.PERMISSION_DENIED) {
+            badge.textContent = '已拒絕權限';
+            advice.textContent = '請於瀏覽器設定中允許位置權限後再試。';
+          } else if (err.code === err.TIMEOUT) {
+            badge.textContent = '定位逾時';
+            advice.textContent = '超過 8 秒未取得定位，請移動至空曠處再試。';
+          } else {
+            badge.textContent = '無法取得位置';
+            advice.textContent = '請確認裝置已開啟定位服務。';
+          }
+          showToast('GPS 定位未成功，請查看提示訊息', true);
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+      );
+    }
+
+    function copyPureGPS() {
+      if (!latestDeviceGPS) return;
+      const pure = `${latestDeviceGPS.lat.toFixed(6)}, ${latestDeviceGPS.lon.toFixed(6)}`;
+      copyTextSafe(pure, `已複製座標：${pure}`, '複製失敗，請手動選取');
+    }
+
+    // 5. 離線留守報備單
+    function updateOfflineCard() {
+      const t = getTrail();
+      const name = document.getElementById('input-name').value.trim() || '未填寫';
+      const people = document.getElementById('input-people').value || '1';
+      const returnTime = document.getElementById('input-return').value || '--:--';
+      const trailhead = document.getElementById('input-trailhead').value.trim() || t.trailheads;
+      const contact = document.getElementById('input-contact').value.trim() || '未填寫';
+      const notes = document.getElementById('input-notes').value.trim() || '尚未填寫';
+
+      document.getElementById('card-trail-name').textContent = t.name;
+      document.getElementById('card-trail-coord').textContent = `氣象參考點位（非精確救難座標）：${t.lat.toFixed(4)}, ${t.lon.toFixed(4)}`;
+      document.getElementById('card-name').textContent = name;
+      document.getElementById('card-people').textContent = `${people} 人`;
+      document.getElementById('card-return').textContent = returnTime;
+      document.getElementById('card-trailhead').textContent = trailhead;
+      document.getElementById('card-contact').textContent = contact;
+      document.getElementById('card-notes').textContent = notes;
+
+      document.getElementById('card-device-gps').textContent = latestDeviceGPS
+        ? `${latestDeviceGPS.lat.toFixed(6)}, ${latestDeviceGPS.lon.toFixed(6)}（誤差 ±${Math.round(latestDeviceGPS.accuracy)}m，${latestDeviceGPS.time}）`
+        : '尚未讀取';
+
+      if (latestWeather) {
+        const pill = document.getElementById('card-status-pill');
+        pill.textContent = `${latestWeather.badge}・${latestWeather.label.split('，')[0]}`;
+        pill.className = `px-3.5 py-1.5 rounded-xl text-xs font-black ${latestWeather.pillClass}`;
+        document.getElementById('card-weather').textContent =
+          `${latestWeather.temp}°C・降雨 ${latestWeather.precip}mm・濕度 ${latestWeather.humidity}%・風速 ${latestWeather.wind}km/h・最高降雨率 ${latestWeather.maxProb}%`;
+        document.getElementById('card-snapshot-time').textContent = `快照時間：${savedSnapshotTime || latestWeather.updatedAt}`;
+      }
+    }
+
+    function buildReportText() {
+      const t = getTrail();
+      const name = document.getElementById('input-name').value.trim() || '未填寫';
+      const people = document.getElementById('input-people').value || '1';
+      const returnTime = document.getElementById('input-return').value || '--:--';
+      const trailhead = document.getElementById('input-trailhead').value.trim() || t.trailheads;
+      const contact = document.getElementById('input-contact').value.trim() || '未填寫';
+      const notes = document.getElementById('input-notes').value.trim() || '尚未填寫';
+      const weatherLine = latestWeather
+        ? `${latestWeather.badge}・${latestWeather.label}（${latestWeather.temp}°C，降雨 ${latestWeather.precip}mm，濕度 ${latestWeather.humidity}%，風速 ${latestWeather.wind}km/h，最高降雨率 ${latestWeather.maxProb}%）`
+        : '尚未取得氣象資料';
+      const gpsLine = latestDeviceGPS
+        ? `${latestDeviceGPS.lat.toFixed(6)}, ${latestDeviceGPS.lon.toFixed(6)}（誤差 ±${Math.round(latestDeviceGPS.accuracy)}m，${latestDeviceGPS.time}）`
+        : '尚未讀取裝置實測 GPS';
+
+      return (
+        `【山林災防白話站｜離線留守報備單】\n` +
+        `快照時間：${savedSnapshotTime || nowDateTimeStr()}\n` +
+        `步道名稱：${t.name}（${t.regionLabel || t.region}｜${t.elevation}｜${t.difficulty}）\n` +
+        `預計登山口：${trailhead}\n` +
+        `氣象參考點位（非精確救難座標）：${t.lat.toFixed(4)}, ${t.lon.toFixed(4)}\n` +
+        `裝置實測 GPS：${gpsLine}\n` +
+        `出發氣象快照：${weatherLine}\n` +
+        `--------------------------\n` +
+        `登山者姓名：${name}\n` +
+        `同行人數：${people} 人\n` +
+        `預計下山時間：${returnTime}\n` +
+        `留守聯絡人：${contact}\n` +
+        `備註：${notes}\n` +
+        `--------------------------\n` +
+        `【正確求救順序】\n` +
+        `1. 收訊正常 → 直撥 119。\n` +
+        `2. 自家無訊號且附近有他家基地台 → 改撥 112（按 9 轉 119／按 0 轉 110）。\n` +
+        `3. 完全無訊號 → 112 也打不通（非衛星電話），應移動至高處或可通訊點並優先傳送 SMS 簡訊。`
+      );
+    }
+
+    function saveOfflineSnapshot() {
+      const t = getTrail();
+      savedSnapshotTime = nowDateTimeStr();
+      const payload = {
+        trailId: t.id,
+        name: document.getElementById('input-name').value,
+        people: document.getElementById('input-people').value,
+        returnTime: document.getElementById('input-return').value,
+        trailhead: document.getElementById('input-trailhead').value.trim() || t.trailheads,
+        contact: document.getElementById('input-contact').value,
+        notes: document.getElementById('input-notes').value,
+        weather: latestWeather,
+        deviceGPS: latestDeviceGPS,
+        savedAt: savedSnapshotTime
+      };
+      try {
+        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(payload));
+        document.getElementById('saved-badge').classList.remove('hidden');
+        document.getElementById('saved-badge').classList.add('inline-flex');
+        document.getElementById('saved-badge-text').textContent = `已儲存於本機（${savedSnapshotTime}）`;
+        updateOfflineCard();
+        showToast('已儲存至本機，離線重開仍可查看');
+      } catch (e) {
+        showToast('本機儲存失敗，請改用下載 .txt 備份', true);
+      }
+    }
+
+    function loadOfflineSnapshot() {
+      try {
+        const raw = localStorage.getItem(SNAPSHOT_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (data.trailId && TRAILS.some(t => t.id === data.trailId)) currentTrailId = data.trailId;
+        if (data.name !== undefined) document.getElementById('input-name').value = data.name;
+        if (data.people !== undefined) document.getElementById('input-people').value = data.people;
+        if (data.returnTime !== undefined) document.getElementById('input-return').value = data.returnTime;
+        if (data.trailhead !== undefined) document.getElementById('input-trailhead').value = data.trailhead;
+        if (data.contact !== undefined) document.getElementById('input-contact').value = data.contact;
+        if (data.notes !== undefined) document.getElementById('input-notes').value = data.notes;
+        if (data.weather) latestWeather = data.weather;
+        if (data.deviceGPS) {
+          latestDeviceGPS = data.deviceGPS;
+          renderGPSResult();
+        }
+        if (data.savedAt) {
+          savedSnapshotTime = data.savedAt;
+          document.getElementById('saved-badge').classList.remove('hidden');
+          document.getElementById('saved-badge').classList.add('inline-flex');
+          document.getElementById('saved-badge-text').textContent = `已儲存於本機（${data.savedAt}）`;
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function copyReport() {
+      copyTextSafe(buildReportText(), '已複製留守報備單，可直接貼到 LINE', '複製失敗，請改用下載 .txt 備份');
+    }
+
+    function downloadBackup() {
+      const t = getTrail();
+      const blob = new Blob([buildReportText()], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `離線留守卡_${t.name.replace(/[（()）\/／]/g, '_')}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載 .txt 備份檔');
+    }
+
+    function selectTrail(id) {
+      currentTrailId = id;
+      savedSnapshotTime = null;
+      renderTrailList();
+      updateActiveTrailUI(true);
+      updateOfflineCard();
+      // 氣象與新聞完全獨立執行，互不影響
+      Promise.allSettled([fetchWeather(), fetchNewsBackground()]);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const hasSaved = loadOfflineSnapshot();
+      renderTrailList();
+      updateActiveTrailUI(!hasSaved);
+      updateOfflineCard();
+      // 啟動時平行但獨立執行氣象與新聞抓取
+      Promise.allSettled([fetchWeather(), fetchNewsBackground()]);
+    });
+  </script>
+</body>
+</html>
