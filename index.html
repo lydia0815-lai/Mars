@@ -663,4 +663,15 @@
                     title: SHARE_TITLE,
                     text: SHARE_TEXT,
                     url: SITE_URL
-                }).catch
+                }).catch((err) => {
+                    if (!err || err.name !== 'AbortError') {
+                        copySiteUrl();
+                    }
+                });
+            } else {
+                copySiteUrl();
+            }
+        }
+    </script>
+</body>
+</html>
