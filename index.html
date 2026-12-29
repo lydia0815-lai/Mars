@@ -159,32 +159,32 @@
 
     <!-- Header Navigation -->
     <header class="sticky top-0 z-40 bg-[#f4ede4]/90 backdrop-blur-md px-4 py-4 md:px-8">
-        <div class="max-w-5xl mx-auto flex items-center justify-between">
-            <a href="#home" class="font-bold text-lg text-amber-900 tracking-wider flex items-center gap-2 px-3 py-2 neu-card-sm">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+            <a href="#home" class="font-bold text-lg text-amber-900 tracking-wider flex items-center gap-2 px-3 py-2 neu-card-sm shrink-0">
                 <i class="fa-solid fa-graduation-cap text-amber-600"></i>
                 <span>賴姵璇</span>
             </a>
             
-            <nav class="hidden md:flex items-center space-x-4 text-sm font-medium">
-                <a href="#home" class="px-4 py-2 neu-btn text-amber-900 hover:text-amber-600">Home</a>
-                <a href="#games" class="px-4 py-2 neu-btn font-semibold text-amber-700 hover:text-amber-600 flex items-center gap-1.5">
+            <nav class="hidden md:flex items-center space-x-3 text-sm font-medium">
+                <a href="#home" class="px-4 py-2 neu-btn text-amber-900 hover:text-amber-600 whitespace-nowrap">Home</a>
+                <a href="#games" class="px-4 py-2 neu-btn font-semibold text-amber-700 hover:text-amber-600 flex items-center gap-1.5 whitespace-nowrap">
                     <i class="fa-solid fa-gamepad text-amber-600"></i> 小遊戲專區
                 </a>
-                <a href="#news" class="px-4 py-2 neu-btn text-amber-900 hover:text-amber-600 flex items-center gap-1.5">
+                <a href="#news" class="px-4 py-2 neu-btn text-amber-900 hover:text-amber-600 flex items-center gap-1.5 whitespace-nowrap">
                     <i class="fa-solid fa-newspaper text-amber-600"></i> 最新消息
                 </a>
-                <a href="#tools" class="px-4 py-2 neu-btn text-amber-900 hover:text-amber-600 flex items-center gap-1.5">
+                <a href="#tools" class="px-4 py-2 neu-btn text-amber-900 hover:text-amber-600 flex items-center gap-1.5 whitespace-nowrap">
                     <i class="fa-solid fa-toolbox text-amber-600"></i> 實用小工具
                 </a>
             </nav>
 
-            <button onclick="toggleContactModal()" class="px-4 py-2 neu-btn-primary font-medium text-sm flex items-center gap-2">
+            <button type="button" onclick="toggleContactModal()" class="px-4 py-2 neu-btn-primary font-medium text-sm flex items-center gap-2 shrink-0">
                 <i class="fa-solid fa-paper-plane text-xs"></i> 聯絡我
             </button>
         </div>
 
         <!-- Mobile Navigation Bar -->
-        <div class="flex md:hidden justify-center gap-2 mt-3 pt-2 border-t border-stone-300/40 text-xs">
+        <div class="flex md:hidden justify-center flex-wrap gap-2 mt-3 pt-2 border-t border-stone-300/40 text-xs">
             <a href="#home" class="px-3 py-1.5 neu-btn text-amber-900">Home</a>
             <a href="#games" class="px-3 py-1.5 neu-btn text-amber-700 font-semibold flex items-center gap-1">
                 <i class="fa-solid fa-gamepad text-amber-600"></i> 小遊戲專區
@@ -217,12 +217,11 @@
                 <h1 class="text-3xl md:text-4xl font-bold text-stone-800 tracking-tight">
                     賴姵璇
                 </h1>
-                <!-- 一句話定位（網站名稱下方） -->
                 <p class="text-base md:text-lg text-stone-600 font-medium leading-relaxed">
                     大同大學事經系大四生 Lydia 的個人作品集，記錄 AI 應用學習過程與各項實作專案成果。
                 </p>
 
-                <!-- 三個分享按鈕區塊（LINE、Facebook、手機系統分享 / 電腦複製網址） -->
+                <!-- 分享按鈕區塊 -->
                 <div class="pt-1 flex flex-wrap justify-center md:justify-start items-center gap-2">
                     <button type="button" onclick="shareToLine()" class="px-3 py-1.5 neu-btn text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1.5" title="分享到 LINE">
                         <i class="fa-brands fa-line text-sm text-emerald-600"></i> LINE 分享
@@ -240,7 +239,7 @@
                     <a href="#games" class="px-5 py-2.5 neu-btn-game-snake font-bold text-sm flex items-center gap-2">
                         <i class="fa-solid fa-gamepad text-base"></i> 體驗小遊戲
                     </a>
-                    <button onclick="toggleContactModal()" class="px-5 py-2.5 neu-btn-primary font-medium text-sm flex items-center gap-2">
+                    <button type="button" onclick="toggleContactModal()" class="px-5 py-2.5 neu-btn-primary font-medium text-sm flex items-center gap-2">
                         <i class="fa-regular fa-envelope"></i> 立即聯絡
                     </button>
                     <a href="#about" class="px-5 py-2.5 neu-btn font-medium text-sm text-stone-700">
@@ -259,7 +258,7 @@
             
             <div class="neu-card p-6 md:p-8">
                 <p class="text-stone-700 leading-relaxed text-base md:text-lg tracking-wide">
-                    賴姵璇，目前就讀大同大學事業經營學系，自2023年入學，預計於2027年7月畢業。曾於建設公司擔任接待禮賓人員，也曾在補習班擔任櫃檯。暑期曾至地政業實習，主要接觸行政與文書處理。平時使用Word、Canva及PowerPoint處理課業與工作內容。個性樂觀、懂得變通，也重視細節。課餘時間喜歡跑步，作為日常生活中的興趣。
+                    賴姵璇，目前就讀大同大學事業經營學系，自2023年入學，預計於2027年6月畢業。曾於建設公司擔任接待禮賓人員，也曾在補習班擔任櫃檯。暑期曾至地政業實習，主要接觸行政與文書處理。平時使用Word、Canva及PowerPoint處理課業與工作內容。個性樂觀、懂得變通，也重視細節。課餘時間喜歡跑步，作為日常生活中的興趣。
                 </p>
             </div>
         </section>
@@ -386,11 +385,10 @@
                     <span class="text-xs font-bold text-amber-700 px-2.5 py-0.5 neu-inset flex items-center gap-1.5">
                         <i class="fa-solid fa-toolbox text-amber-600"></i> 實用小工具
                     </span>
-                    <span class="text-xs text-stone-500">聚餐旅遊、分組抽籤都用得到</span>
+                    <span class="text-xs text-stone-500">聚餐旅遊、分組抽籤、登山行前準備都用得到</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Tool: Split Bill -->
                     <a href="split.html" class="neu-btn p-4 flex items-center gap-4 group">
                         <div class="w-12 h-12 neu-inset flex items-center justify-center text-amber-600 text-xl flex-shrink-0">
                             <i class="fa-solid fa-receipt"></i>
@@ -402,26 +400,24 @@
                         <i class="fa-solid fa-arrow-right text-xs text-amber-700 transition-transform group-hover:translate-x-1"></i>
                     </a>
 
-                    <!-- Tool: Lottery / Grouping -->
                     <a href="grouping.html" class="neu-btn p-4 flex items-center gap-4 group">
                         <div class="w-12 h-12 neu-inset flex items-center justify-center text-amber-600 text-xl flex-shrink-0">
                             <i class="fa-solid fa-shuffle"></i>
                         </div>
                         <div class="flex-grow min-w-0">
                             <h3 class="font-bold text-stone-800 text-base">線上抽籤與隨機分組</h3>
-                            <p class="text-xs text-stone-500 mt-0.5">輸入名單，一鍵公平抽籤、自訂組數分組</p>
+                            <p class="text-xs text-stone-500 mt-0.5">輸入名單，一鍵公平抽籤與隨機分組</p>
                         </div>
                         <i class="fa-solid fa-arrow-right text-xs text-amber-700 transition-transform group-hover:translate-x-1"></i>
                     </a>
 
-                    <!-- Tool: Mountain Safety Card -->
                     <a href="mountain-safety.html" class="neu-btn p-4 flex items-center gap-4 group">
                         <div class="w-12 h-12 neu-inset flex items-center justify-center text-amber-600 text-xl flex-shrink-0">
                             <i class="fa-solid fa-mountain-sun"></i>
                         </div>
                         <div class="flex-grow min-w-0">
                             <h3 class="font-bold text-stone-800 text-base">山林災防白話站</h3>
-                            <p class="text-xs text-stone-500 mt-0.5">行前打包、氣象燈號、GPS 定位與離線留守卡</p>
+                            <p class="text-xs text-stone-500 mt-0.5">登山行前打包、氣象燈號與留守卡</p>
                         </div>
                         <i class="fa-solid fa-arrow-right text-xs text-amber-700 transition-transform group-hover:translate-x-1"></i>
                     </a>
@@ -437,7 +433,6 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                <!-- Tool 1 -->
                 <div class="neu-card p-5 flex items-start gap-4 hover:translate-y-[-2px] transition-transform">
                     <div class="p-3 neu-inset text-amber-600 rounded-xl">
                         <i class="fa-solid fa-file-word text-2xl"></i>
@@ -448,7 +443,6 @@
                     </div>
                 </div>
 
-                <!-- Tool 2 -->
                 <div class="neu-card p-5 flex items-start gap-4 hover:translate-y-[-2px] transition-transform">
                     <div class="p-3 neu-inset text-amber-700 rounded-xl">
                         <i class="fa-solid fa-palette text-2xl"></i>
@@ -459,7 +453,6 @@
                     </div>
                 </div>
 
-                <!-- Tool 3 -->
                 <div class="neu-card p-5 flex items-start gap-4 hover:translate-y-[-2px] transition-transform">
                     <div class="p-3 neu-inset text-orange-600 rounded-xl">
                         <i class="fa-solid fa-file-powerpoint text-2xl"></i>
@@ -470,7 +463,6 @@
                     </div>
                 </div>
 
-                <!-- Competency 1 -->
                 <div class="neu-card p-5 flex items-start gap-4 hover:translate-y-[-2px] transition-transform">
                     <div class="p-3 neu-inset text-amber-600 rounded-xl">
                         <i class="fa-solid fa-folder-open text-2xl"></i>
@@ -481,7 +473,6 @@
                     </div>
                 </div>
 
-                <!-- Competency 2 -->
                 <div class="neu-card p-5 flex items-start gap-4 hover:translate-y-[-2px] transition-transform">
                     <div class="p-3 neu-inset text-amber-700 rounded-xl">
                         <i class="fa-solid fa-bell-concierge text-2xl"></i>
@@ -492,7 +483,6 @@
                     </div>
                 </div>
 
-                <!-- Personal Interest -->
                 <div class="neu-card p-5 flex items-start gap-4 hover:translate-y-[-2px] transition-transform">
                     <div class="p-3 neu-inset text-amber-600 rounded-xl">
                         <i class="fa-solid fa-person-running text-2xl"></i>
@@ -515,7 +505,7 @@
                 <a href="#games" class="px-6 py-3 neu-btn-game-snake font-bold text-sm inline-flex items-center gap-2">
                     <i class="fa-solid fa-gamepad"></i> 瀏覽小遊戲專區
                 </a>
-                <button onclick="toggleContactModal()" class="px-6 py-3 neu-btn-primary font-bold text-sm inline-flex items-center gap-2">
+                <button type="button" onclick="toggleContactModal()" class="px-6 py-3 neu-btn-primary font-bold text-sm inline-flex items-center gap-2">
                     <i class="fa-solid fa-paper-plane"></i> 聯絡我
                 </button>
             </div>
@@ -525,7 +515,7 @@
 
     <footer class="mt-12 border-t border-stone-300/40 py-8 px-4 text-center">
         <div class="max-w-5xl mx-auto space-y-4">
-            <div class="flex justify-center items-center gap-4 text-sm text-stone-600">
+            <div class="flex justify-center flex-wrap items-center gap-4 text-sm text-stone-600">
                 <span class="neu-card-sm px-3 py-1.5 flex items-center gap-2">
                     <i class="fa-solid fa-graduation-cap text-amber-600"></i> 大同大學事業經營學系
                 </span>
@@ -540,10 +530,9 @@
     </footer>
 
     <!-- Interactive Neumorphic Contact Modal -->
-    <div id="contactModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
+    <div id="contactModal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
         <div class="neu-card w-full max-w-md p-6 md:p-8 relative space-y-6">
-            <!-- Close Button -->
-            <button onclick="toggleContactModal()" class="absolute top-4 right-4 w-9 h-9 neu-btn flex items-center justify-center text-stone-500 hover:text-stone-800">
+            <button type="button" onclick="toggleContactModal()" class="absolute top-4 right-4 w-9 h-9 neu-btn flex items-center justify-center text-stone-500 hover:text-stone-800" aria-label="關閉視窗">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
@@ -551,11 +540,10 @@
                 <div class="w-12 h-12 neu-inset mx-auto flex items-center justify-center text-amber-600 rounded-full">
                     <i class="fa-solid fa-envelope-open-text text-xl"></i>
                 </div>
-                <h3 class="text-xl font-bold text-stone-800">聯絡賴姵璇</h3>
+                <h3 id="contactModalTitle" class="text-xl font-bold text-stone-800">聯絡賴姵璇</h3>
                 <p class="text-xs text-stone-500">請填寫訊息，我將會在收到後盡快回覆您。</p>
             </div>
 
-            <!-- Contact Form -->
             <form onsubmit="handleFormSubmit(event)" class="space-y-4">
                 <div class="space-y-1 text-left">
                     <label class="text-xs font-semibold text-stone-600 ml-1">您的姓名</label>
@@ -578,7 +566,7 @@
             </form>
 
             <div id="formFeedback" class="hidden p-3 neu-inset text-center text-xs text-amber-700 font-medium">
-                <i class="fa-solid fa-circle-check mr-1"></i> 訊息已成功發送！謝謝您的聯絡。
+                <i class="fa-solid fa-circle-check mr-1"></i> 已在前端記錄訊息（尚未串接後端寄信服務）。
             </div>
         </div>
     </div>
@@ -589,25 +577,21 @@
         const SHARE_TITLE = '大同大學事經系大四生 賴姵璇 的個人作品集';
         const SHARE_TEXT = '大同大學事經系大四生 Lydia 的個人作品集，記錄 AI 應用學習過程與各項實作專案成果。';
 
-        // 依裝置調整第三顆按鈕顯示文字（手機系統分享 / 電腦複製網址）
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener('DOMContentLoaded', function() {
             const labelEl = document.getElementById('shareDeviceLabel');
             const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
             if (labelEl && (!isMobile || typeof navigator.share !== 'function')) {
                 labelEl.textContent = '複製網址';
             }
 
-            // 啟動天氣與最新消息載入
             loadTaipeiWeather();
             loadLocalNewsJson();
         });
 
-        // Modal Toggle Script
         function toggleContactModal() {
             const modal = document.getElementById('contactModal');
             modal.classList.toggle('hidden');
-            
-            if(modal.classList.contains('hidden')) {
+            if (modal.classList.contains('hidden')) {
                 document.getElementById('formFeedback').classList.add('hidden');
             }
         }
@@ -616,21 +600,20 @@
             event.preventDefault();
             const feedback = document.getElementById('formFeedback');
             feedback.classList.remove('hidden');
-            
+
             setTimeout(() => {
                 toggleContactModal();
                 event.target.reset();
             }, 2000);
         }
 
-        window.onclick = function(event) {
+        document.addEventListener('click', function(event) {
             const modal = document.getElementById('contactModal');
-            if (event.target === modal) {
+            if (modal && event.target === modal) {
                 toggleContactModal();
             }
-        }
+        });
 
-        // 社群分享功能腳本
         function shareToLine() {
             const encodedUrl = encodeURIComponent(SITE_URL);
             const encodedText = encodeURIComponent(`${SHARE_TITLE}｜${SHARE_TEXT}`);
@@ -680,7 +663,7 @@
         }
 
         // ==========================================
-        // 1. 載入台北今日天氣（Open-Meteo API，免金鑰）
+        // 1. 載入台北今日天氣（Open-Meteo API）
         // ==========================================
         function getWeatherInfo(code) {
             const map = {
@@ -745,16 +728,35 @@
         // ==========================================
         // 2. 載入儲存庫自動更新的 news.json
         // ==========================================
+        function stripHtmlAndDecode(text) {
+            if (text == null) return '';
+            const noTags = String(text).replace(/<[^>]*>/g, '');
+            const textarea = document.createElement('textarea');
+            textarea.innerHTML = noTags;
+            return textarea.value.trim();
+        }
+
         function escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text == null ? '' : String(text);
             return div.innerHTML;
         }
 
+        function sanitizeHttpUrl(rawUrl) {
+            if (!rawUrl) return '#news';
+            try {
+                const parsed = new URL(String(rawUrl), SITE_URL);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                    return parsed.href;
+                }
+            } catch (_) {}
+            return '#news';
+        }
+
         function formatNewsDate(rawDate) {
             if (!rawDate) return '';
             const d = new Date(rawDate);
-            if (isNaN(d.getTime())) return String(rawDate);
+            if (isNaN(d.getTime())) return stripHtmlAndDecode(rawDate);
             return d.toLocaleDateString('zh-TW', {
                 year: 'numeric',
                 month: 'numeric',
@@ -769,12 +771,10 @@
             if (!container) return;
 
             try {
-                // 加上時間戳避免瀏覽器讀到舊快取
                 const res = await fetch(`./news.json?t=${Date.now()}`);
                 if (!res.ok) throw new Error(`news.json 讀取失敗 (${res.status})`);
                 const rawData = await res.json();
 
-                // 相容常見 JSON 結構（直接陣列，或包在 items / articles / news 裡）
                 const list = Array.isArray(rawData)
                     ? rawData
                     : (rawData.items || rawData.articles || rawData.news || []);
@@ -786,15 +786,17 @@
 
                 const items = list.slice(0, 6);
                 container.innerHTML = items.map(item => {
-                    const title = escapeHtml(item.title || '無標題消息');
-                    const link = item.link || item.url || '#news';
+                    const cleanTitle = stripHtmlAndDecode(item.title || '無標題消息') || '無標題消息';
+                    const title = escapeHtml(cleanTitle);
+                    const safeLink = sanitizeHttpUrl(item.link || item.url || '#news');
                     const rawDate = item.pubDate || item.date || item.published || item.updated || item.time || '';
                     const dateStr = escapeHtml(formatNewsDate(rawDate));
-                    const source = item.source ? escapeHtml(typeof item.source === 'object' ? (item.source.name || '') : item.source) : '';
+                    const rawSource = item.source ? (typeof item.source === 'object' ? (item.source.name || '') : item.source) : '';
+                    const source = escapeHtml(stripHtmlAndDecode(rawSource));
                     const metaText = [source, dateStr].filter(Boolean).join(' ・ ');
 
                     return `
-                        <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer"
+                        <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer"
                            class="block neu-btn p-4 hover:translate-y-[-1px] transition-transform group">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="space-y-1 min-w-0">
