@@ -594,6 +594,10 @@
             if (labelEl && (!isMobile || typeof navigator.share !== 'function')) {
                 labelEl.textContent = '複製網址';
             }
+
+            // 啟動天氣與最新消息載入
+            loadTaipeiWeather();
+            loadLocalNewsJson();
         });
 
         // Modal Toggle Script
@@ -670,6 +674,145 @@
                 });
             } else {
                 copySiteUrl();
+            }
+        }
+
+        // ==========================================
+        // 1. 載入台北今日天氣（Open-Meteo API，免金鑰）
+        // ==========================================
+        function getWeatherInfo(code) {
+            const map = {
+                0: { icon: '☀️', desc: '晴朗' },
+                1: { icon: '🌤️', desc: '大致晴朗' },
+                2: { icon: '⛅', desc: '局部多雲' },
+                3: { icon: '☁️', desc: '陰天' },
+                45: { icon: '🌫️', desc: '有霧' },
+                48: { icon: '🌫️', desc: '濃霧' },
+                51: { icon: '🌦️', desc: '毛毛雨' },
+                53: { icon: '🌦️', desc: '小雨' },
+                55: { icon: '🌧️', desc: '細雨' },
+                61: { icon: '🌦️', desc: '短暫陣雨' },
+                63: { icon: '🌧️', desc: '中雨' },
+                65: { icon: '🌧️', desc: '大雨' },
+                80: { icon: '🌦️', desc: '陣雨' },
+                81: { icon: '🌧️', desc: '強陣雨' },
+                82: { icon: '⛈️', desc: '大豪雨' },
+                95: { icon: '⛈️', desc: '雷陣雨' },
+                96: { icon: '⛈️', desc: '雷陣雨伴隨冰雹' },
+                99: { icon: '⛈️', desc: '強雷陣雨' }
+            };
+            return map[code] || { icon: '⛅', desc: '多雲' };
+        }
+
+        async function loadTaipeiWeather() {
+            const iconEl = document.getElementById('homeWeatherIcon');
+            const tempEl = document.getElementById('homeWeatherTemp');
+            const descEl = document.getElementById('homeWeatherDesc');
+            const rainEl = document.getElementById('homeWeatherRain');
+
+            if (!iconEl || !tempEl || !descEl || !rainEl) return;
+
+            try {
+                const url = 'https://api.open-meteo.com/v1/forecast?latitude=25.0330&longitude=121.5654&current=temperature_2m,weather_code&daily=precipitation_probability_max,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTaipei&forecast_days=1';
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('天氣 API 回應異常');
+                const data = await res.json();
+
+                const currentTemp = Math.round(data.current.temperature_2m);
+                const weatherCode = data.current.weather_code;
+                const rainProb = data.daily.precipitation_probability_max[0];
+                const maxTemp = Math.round(data.daily.temperature_2m_max[0]);
+                const minTemp = Math.round(data.daily.temperature_2m_min[0]);
+                const info = getWeatherInfo(weatherCode);
+
+                iconEl.textContent = info.icon;
+                tempEl.textContent = `${currentTemp}°C`;
+                descEl.textContent = info.desc;
+
+                const rainAdvice = rainProb >= 50 ? '出門建議攜帶雨具' : '降雨機率不高，安心出門';
+                rainEl.textContent = `今日氣溫 ${minTemp}°C～${maxTemp}°C・降雨機率 ${rainProb}%（${rainAdvice}）`;
+            } catch (err) {
+                console.error('天氣載入失敗:', err);
+                iconEl.textContent = '⛅';
+                tempEl.textContent = '--°C';
+                descEl.textContent = '暫無法取得';
+                rainEl.textContent = '點擊前往天氣頁面查看詳細資訊';
+            }
+        }
+
+        // ==========================================
+        // 2. 載入儲存庫自動更新的 news.json
+        // ==========================================
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        function formatNewsDate(rawDate) {
+            if (!rawDate) return '';
+            const d = new Date(rawDate);
+            if (isNaN(d.getTime())) return String(rawDate);
+            return d.toLocaleDateString('zh-TW', {
+                year: 'numeric',
+                month: 'numeric',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        async function loadLocalNewsJson() {
+            const container = document.getElementById('news-container');
+            if (!container) return;
+
+            try {
+                // 加上時間戳避免瀏覽器讀到舊快取
+                const res = await fetch(`./news.json?t=${Date.now()}`);
+                if (!res.ok) throw new Error(`news.json 讀取失敗 (${res.status})`);
+                const rawData = await res.json();
+
+                // 相容常見 JSON 結構（直接陣列，或包在 items / articles / news 裡）
+                const list = Array.isArray(rawData)
+                    ? rawData
+                    : (rawData.items || rawData.articles || rawData.news || []);
+
+                if (!Array.isArray(list) || list.length === 0) {
+                    container.innerHTML = `<p class="text-stone-500 text-sm text-center py-4">目前暫無最新消息。</p>`;
+                    return;
+                }
+
+                const items = list.slice(0, 6);
+                container.innerHTML = items.map(item => {
+                    const title = escapeHtml(item.title || '無標題消息');
+                    const link = item.link || item.url || '#news';
+                    const rawDate = item.pubDate || item.date || item.published || item.updated || item.time || '';
+                    const dateStr = escapeHtml(formatNewsDate(rawDate));
+                    const source = item.source ? escapeHtml(typeof item.source === 'object' ? (item.source.name || '') : item.source) : '';
+                    const metaText = [source, dateStr].filter(Boolean).join(' ・ ');
+
+                    return `
+                        <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer"
+                           class="block neu-btn p-4 hover:translate-y-[-1px] transition-transform group">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="space-y-1 min-w-0">
+                                    <h3 class="text-sm md:text-base font-bold text-stone-800 group-hover:text-amber-700 leading-snug">
+                                        ${title}
+                                    </h3>
+                                    ${metaText ? `<p class="text-xs text-stone-500"><i class="fa-regular fa-clock mr-1"></i>${metaText}</p>` : ''}
+                                </div>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-xs text-amber-600 flex-shrink-0 mt-1"></i>
+                            </div>
+                        </a>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error('最新消息載入失敗:', err);
+                container.innerHTML = `
+                    <p class="text-stone-500 text-sm text-center py-4">
+                        目前暫時無法載入最新消息，請稍後再試。
+                    </p>
+                `;
             }
         }
     </script>
